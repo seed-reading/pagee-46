@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>像吃饭一样读书 · 儿童阅读的平衡之道</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;500;700&family=Noto+Sans+SC:wght@300;400&family=Playfair+Display:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #1c1410;
+    --ink-light: #4a3f35;
+    --paper: #faf6ef;
+    --paper-warm: #f5ede0;
+    --rust: #b05a2a;
+    --rust-light: #d4845a;
+    --sage: #7a8c6e;
+    --sage-light: #a8b89a;
+    --gold: #c49a3c;
+    --gold-light: #e8c878;
+    --blush: #d4967a;
+    --line: rgba(28,20,16,0.12);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Noto Serif SC', serif;
+    line-height: 1.9;
+    overflow-x: hidden;
+  }
+
+  /* 纹理背景 */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.6;
+  }
+
+  /* Cover */
+  .cover {
+    min-height: 100vh;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    padding: 60px 40px 50px;
+    position: relative;
+    overflow: hidden;
+    background: var(--ink);
+  }
+
+  .cover-bg {
+    position: absolute;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse 80% 60% at 20% 80%, rgba(176,90,42,0.25) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 80% at 85% 10%, rgba(122,140,110,0.2) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 40% at 50% 50%, rgba(196,154,60,0.08) 0%, transparent 70%);
+  }
+
+  .cover-deco {
+    position: absolute;
+    top: 0; right: 0;
+    width: 45%;
+    height: 100%;
+    opacity: 0.06;
+    background: repeating-linear-gradient(
+      -45deg,
+      #fff 0px,
+      #fff 1px,
+      transparent 1px,
+      transparent 20px
+    );
+  }
+
+  .cover-circle {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .cover-circle:nth-child(1) { width: 500px; height: 500px; top: -150px; right: -100px; }
+  .cover-circle:nth-child(2) { width: 300px; height: 300px; bottom: 100px; right: 150px; border-color: rgba(196,154,60,0.15); }
+  .cover-circle:nth-child(3) { width: 180px; height: 180px; top: 40%; left: 5%; border-color: rgba(122,140,110,0.2); }
+
+  .cover-content {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    max-width: 800px;
+  }
+
+  .cover-label {
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.4em;
+    color: var(--gold-light);
+    text-transform: uppercase;
+    margin-bottom: 40px;
+    opacity: 0;
+    animation: fadeUp 1s 0.3s forwards;
+  }
+
+  .cover-title {
+    font-size: clamp(42px, 8vw, 80px);
+    font-weight: 300;
+    color: #fff;
+    line-height: 1.15;
+    margin-bottom: 12px;
+    opacity: 0;
+    animation: fadeUp 1s 0.5s forwards;
+  }
+
+  .cover-title em {
+    font-style: normal;
+    color: var(--gold-light);
+    display: block;
+  }
+
+  .cover-subtitle {
+    font-size: clamp(15px, 2.5vw, 20px);
+    color: rgba(255,255,255,0.5);
+    font-weight: 300;
+    margin-top: 16px;
+    margin-bottom: 50px;
+    max-width: 560px;
+    opacity: 0;
+    animation: fadeUp 1s 0.7s forwards;
+  }
+
+  .cover-line {
+    width: 60px;
+    height: 2px;
+    background: var(--rust-light);
+    margin-bottom: 50px;
+    opacity: 0;
+    animation: fadeUp 1s 0.9s forwards;
+  }
+
+  .cover-quote {
+    font-size: 14px;
+    color: rgba(255,255,255,0.4);
+    font-style: italic;
+    font-family: 'Playfair Display', serif;
+    max-width: 440px;
+    opacity: 0;
+    animation: fadeUp 1s 1.1s forwards;
+  }
+
+  .cover-footer {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    opacity: 0;
+    animation: fadeIn 1s 1.5s forwards;
+  }
+
+  .cover-nav {
+    display: flex;
+    gap: 28px;
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: rgba(255,255,255,0.3);
+  }
+
+  .cover-scroll {
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 11px;
+    color: rgba(255,255,255,0.3);
+    letter-spacing: 0.2em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .scroll-line {
+    width: 40px;
+    height: 1px;
+    background: rgba(255,255,255,0.2);
+  }
+
+  /* Main content */
+  .main {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 80px 40px 120px;
+  }
+
+  /* Pull quote / opener */
+  .opener {
+    margin-bottom: 80px;
+    padding: 50px 0;
+    border-top: 2px solid var(--rust);
+    border-bottom: 1px solid var(--line);
+    position: relative;
+  }
+
+  .opener::before {
+    content: '\201C';
+    font-family: 'Playfair Display', serif;
+    font-size: 120px;
+    color: var(--rust);
+    opacity: 0.15;
+    position: absolute;
+    top: -10px;
+    left: -20px;
+    line-height: 1;
+  }
+
+  .opener p {
+    font-size: clamp(20px, 3vw, 26px);
+    font-weight: 300;
+    line-height: 1.8;
+    color: var(--ink);
+  }
+
+  .opener em {
+    font-style: normal;
+    color: var(--rust);
+    font-weight: 500;
+  }
+
+  /* Sections */
+  .section {
+    margin-bottom: 72px;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+
+  .section.visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .section-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 48px;
+    color: var(--rust);
+    opacity: 0.2;
+    line-height: 1;
+    font-weight: 400;
+    flex-shrink: 0;
+  }
+
+  .section-title {
+    font-size: clamp(18px, 2.5vw, 23px);
+    font-weight: 500;
+    color: var(--ink);
+    line-height: 1.4;
+  }
+
+  .section-title span {
+    display: block;
+    font-size: 12px;
+    font-family: 'Noto Sans SC', sans-serif;
+    font-weight: 300;
+    color: var(--rust-light);
+    letter-spacing: 0.3em;
+    margin-bottom: 4px;
+  }
+
+  .section p {
+    font-size: 16px;
+    color: var(--ink-light);
+    margin-bottom: 20px;
+    line-height: 1.95;
+  }
+
+  .section p:last-child { margin-bottom: 0; }
+
+  /* Highlight box */
+  .highlight {
+    background: var(--paper-warm);
+    border-left: 3px solid var(--rust);
+    padding: 24px 28px;
+    margin: 32px 0;
+    border-radius: 0 6px 6px 0;
+  }
+
+  .highlight p {
+    font-size: 15px;
+    color: var(--ink);
+    margin-bottom: 0;
+    font-style: italic;
+  }
+
+  /* Quality grid */
+  .qualities {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin: 32px 0;
+  }
+
+  .quality-card {
+    padding: 24px 20px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    text-align: center;
+    transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+  }
+
+  .quality-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 32px rgba(28,20,16,0.08);
+    border-color: var(--rust-light);
+  }
+
+  .quality-icon {
+    font-size: 28px;
+    display: block;
+    margin-bottom: 10px;
+  }
+
+  .quality-name {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+
+  .quality-desc {
+    font-size: 12px;
+    font-family: 'Noto Sans SC', sans-serif;
+    color: var(--ink-light);
+    line-height: 1.6;
+  }
+
+  /* Pull quote */
+  .pull-quote {
+    margin: 48px -20px;
+    padding: 40px 40px;
+    background: var(--ink);
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .pull-quote::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 80% 50%, rgba(176,90,42,0.3), transparent 60%);
+  }
+
+  .pull-quote p {
+    font-size: clamp(18px, 2.5vw, 22px);
+    font-weight: 300;
+    line-height: 1.75;
+    color: rgba(255,255,255,0.9);
+    position: relative;
+    z-index: 1;
+    margin-bottom: 0;
+  }
+
+  .pull-quote em {
+    font-style: normal;
+    color: var(--gold-light);
+  }
+
+  /* Special Dark section */
+  .dark-section {
+    background: linear-gradient(135deg, #1c1410 0%, #2d2018 100%);
+    color: #fff;
+    padding: 48px 40px;
+    margin: 48px -20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .dark-section::after {
+    content: '饮食';
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 100px;
+    font-weight: 700;
+    font-family: 'Noto Serif SC', serif;
+    color: rgba(255,255,255,0.03);
+    pointer-events: none;
+    letter-spacing: 0.1em;
+  }
+
+  .dark-section .section-title {
+    color: #fff;
+  }
+
+  .dark-section .section-title span {
+    color: var(--blush);
+  }
+
+  .dark-section p {
+    color: rgba(255,255,255,0.7);
+  }
+
+  .dark-section .section-num {
+    color: var(--blush);
+    opacity: 0.4;
+  }
+
+  .dark-cards {
+    display: grid;
+    gap: 16px;
+    margin: 24px 0;
+  }
+
+  .dark-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px 18px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .dark-card-icon {
+    font-size: 20px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .dark-card-title {
+    font-size: 15px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.9);
+    margin-bottom: 4px;
+    font-family: 'Noto Serif SC', serif;
+  }
+
+  .dark-card-text {
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 13px;
+    color: rgba(255,255,255,0.65);
+    line-height: 1.7;
+  }
+
+  /* Closing */
+  .closing {
+    margin-top: 80px;
+    padding-top: 60px;
+    border-top: 1px solid var(--line);
+    text-align: center;
+  }
+
+  .closing-ornament {
+    font-size: 32px;
+    margin-bottom: 28px;
+    display: block;
+    opacity: 0.4;
+  }
+
+  .closing-text {
+    font-size: clamp(20px, 3vw, 28px);
+    font-weight: 300;
+    line-height: 1.8;
+    color: var(--ink);
+    max-width: 560px;
+    margin: 0 auto 32px;
+  }
+
+  .closing-text em {
+    font-style: normal;
+    color: var(--rust);
+    font-weight: 500;
+  }
+
+  .closing-sign {
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 12px;
+    color: var(--ink-light);
+    letter-spacing: 0.3em;
+    opacity: 0.6;
+  }
+
+  /* Divider */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 48px 0;
+    opacity: 0.3;
+  }
+
+  .divider-line { flex: 1; height: 1px; background: var(--ink); }
+  .divider-dot { width: 4px; height: 4px; background: var(--rust); border-radius: 50%; }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .cover { padding: 40px 24px 36px; }
+    .main { padding: 48px 24px 80px; }
+    .pull-quote, .dark-section { margin: 32px -10px; padding: 32px 24px; }
+    .qualities { grid-template-columns: repeat(2, 1fr); }
+    .opener::before { font-size: 80px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Cover -->
+<div class="cover">
+  <div class="cover-bg"></div>
+  <div class="cover-deco"></div>
+  <div class="cover-circle"></div>
+  <div class="cover-circle"></div>
+  <div class="cover-circle"></div>
+
+  <div class="cover-content">
+    <p class="cover-label">阅读教育 · 兴趣培养 · 生命滋养</p>
+    <h1 class="cover-title">
+      像吃饭一样读书
+      <em>儿童阅读的平衡之道</em>
+    </h1>
+    <p class="cover-subtitle">既不放任孩子的阅读选择，也不替孩子安排好全部阅读生活。在兴趣与引导之间，找到滋养心智的自然方式。</p>
+    <div class="cover-line"></div>
+    <p class="cover-quote">"我们希望孩子长大以后，能够像饿了想吃饭一样，自然而然地想起阅读。"</p>
+  </div>
+
+  <div class="cover-footer">
+    <div class="cover-nav">
+      <span>兴趣土壤</span>
+      <span>营养与口味</span>
+      <span>终身读者</span>
+    </div>
+    <div class="cover-scroll">
+      <div class="scroll-line"></div>
+      <span>向下阅读</span>
+    </div>
+  </div>
+</div>
+
+<!-- Main -->
+<main class="main">
+
+  <!-- Opener -->
+  <div class="opener">
+    <p>如果一个人能够像吃饭一样去读书，其实已经非常接近理想的阅读状态了。每天读一点自己喜欢的书，日积月累，这些阅读终究会慢慢滋养一个人的心智，让书籍成为生活中<em>自然而然的一部分</em>。</p>
+  </div>
+
+  <!-- Section 1 -->
+  <div class="section" id="s1">
+    <div class="section-header">
+      <span class="section-num">一</span>
+      <h2 class="section-title">
+        <span>The Ideal State</span>
+        真正重要的是喜欢上阅读
+      </h2>
+    </div>
+    <p>我们当然希望孩子多读好书，获得知识、开阔眼界、提升能力，但比这些更重要的，是让孩子真正喜欢上阅读。因为只有当阅读不再是一项需要完成的任务，而成为一种发自内心的需要，孩子才有可能在离开父母和学校之后，依然愿意主动走向书本。</p>
+    <p>这听起来似乎很简单，真正做起来却并不容易。过去的家长可能不太关心孩子读什么，今天的家长却可能太关心孩子读什么。放任模式容易缺少引导，计划模式则容易缺少尊重。真正理想的阅读培养，恰恰应该在两者之间找到平衡：既不放任孩子的阅读选择，也不替孩子安排好全部阅读生活。</p>
+  </div>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-dot"></div><div class="divider-line"></div></div>
+
+  <!-- Section 2 -->
+  <div class="section" id="s2">
+    <div class="section-header">
+      <span class="section-num">二</span>
+      <h2 class="section-title">
+        <span>Past and Present</span>
+        从放任到过度规划
+      </h2>
+    </div>
+    <p>回头看看很多80后、90后的童年，阅读培养大多带有一种比较明显的放任色彩。家长对孩子读什么书往往没有太多干涉。只要作业写完了，考试成绩过得去，剩下的时间基本可以自己安排。这种环境有一个很大的好处：阅读是一件相对自由的事情。孩子读书，往往是因为真的喜欢。</p>
+    
+    <div class="qualities">
+      <div class="quality-card">
+        <span class="quality-icon">📖</span>
+        <div class="quality-name">过去的放任</div>
+        <div class="quality-desc">自由选择，兴趣驱动，但缺乏专业引导与资源甄别</div>
+      </div>
+      <div class="quality-card">
+        <span class="quality-icon">📋</span>
+        <div class="quality-name">今日的规划</div>
+        <div class="quality-desc">精心选书、制定计划、完成任务，却易夺走自主兴趣</div>
+      </div>
+      <div class="quality-card">
+        <span class="quality-icon">⚖️</span>
+        <div class="quality-name">理想的平衡</div>
+        <div class="quality-desc">既有引导，又有尊重；既提供土壤，又留给生长空间</div>
+      </div>
+    </div>
+
+    <p>现在，一方面越来越多的家长开始重视孩子的阅读，愿意花时间、花精力为孩子挑选书籍、制定计划；另一方面，图书市场和网络内容极大丰富，各种迎合即时兴趣的作品层出不穷。单纯的放任模式显得不够可靠，而过于看重阅读的功用性，又容易把阅读变成一项精心规划的教育工程。</p>
+  </div>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-dot"></div><div class="divider-line"></div></div>
+
+  <!-- Section 3 -->
+  <div class="section" id="s3">
+    <div class="section-header">
+      <span class="section-num">三</span>
+      <h2 class="section-title">
+        <span>The Eating Metaphor</span>
+        用吃饭来比喻阅读
+      </h2>
+    </div>
+    <p>很多家长给孩子挑书，往往首先考虑的是这本书有没有营养：是不是经典？有没有教育意义？能不能增长知识？对写作有没有帮助？这些当然都值得考虑，但有时候，我们似乎太关注书本能够提供什么，却忽略了孩子能不能真正享受阅读。</p>
+    
+    <div class="highlight">
+      <p>试想一下，如果我们每天给孩子准备三顿饭，完全按照营养学标准搭配，却不允许孩子根据自己的口味选择，只能吃面前指定的食物，会怎么样？即使这些饭菜再有营养，孩子也未必吃得开心。时间长了，吃饭可能不再是一件令人期待的事情，而变成了每天必须完成的任务。</p>
+    </div>
+
+    <p>阅读也是一样。一本书再经典、再有价值，如果孩子读起来毫无兴趣，甚至觉得枯燥、吃力，那么它的价值也很难真正转化为孩子的收获。这里需要区分两个概念：书本本身的价值，以及书本对眼前这个孩子的实际价值。两者并不总是一回事。</p>
+  </div>
+
+  <!-- Pull Quote -->
+  <div class="pull-quote section" id="pq">
+    <p>有时候，不是书不好，也不是孩子不够优秀，只是<em>阅读的时机还没有到</em>。家长选书时，除了考虑作品的质量，还应该特别关注孩子的阅读反馈：他是不是愿意主动翻开这本书？读的时候有没有兴趣？遇到有意思的地方会不会兴奋地分享？</p>
+  </div>
+
+  <!-- Section 4 -->
+  <div class="section" id="s4">
+    <div class="section-header">
+      <span class="section-num">四</span>
+      <h2 class="section-title">
+        <span>Taste and Nutrition</span>
+        尊重口味，建立品位
+      </h2>
+    </div>
+    <p>这并不意味着孩子只要喜欢什么，我们就应该无条件支持什么。就像吃饭一样，偶尔吃点零食、甜食没有问题，但如果长期把这些当成主食，肯定不利于健康。孩子的阅读也是如此。一些情节简单、刺激性强、重复性高的作品，偶尔读读未必有什么问题，甚至可能成为孩子接近阅读的入口。但如果长期只接触这一类内容，阅读范围就容易变得狭窄。</p>
+    <p>我们既要尊重孩子的口味，也要帮助他慢慢建立更好的阅读品位。不是孩子喜欢什么，我们就给他什么；而是要从他喜欢的东西出发，逐渐带他发现更多值得喜欢的东西。从漫画延伸到历史与传记，从动物故事延伸到自然科学，从童话延伸到更丰富的文学作品——最重要的是找到新旧阅读之间的联系，搭建一座通往更广阔世界的桥梁。</p>
+  </div>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-dot"></div><div class="divider-line"></div></div>
+
+  <!-- Section 5: Dark section -->
+  <div class="section dark-section" id="s5">
+    <div class="section-header">
+      <span class="section-num">五</span>
+      <h2 class="section-title">
+        <span>Digestion and Growth</span>
+        消化吸收与能力生长
+      </h2>
+    </div>
+    <p>吃饭的时候，我们不仅关注吃进去多少，还关注能不能消化吸收。阅读同样如此。一本书的价值，并不完全取决于它包含多少知识、思想有多深刻，还取决于孩子能不能理解、吸收，并从中获得属于自己的体验。</p>
+
+    <div class="dark-cards">
+      <div class="dark-card">
+        <span class="dark-card-icon">🌱</span>
+        <div>
+          <div class="dark-card-title">阅读能力像消化系统</div>
+          <div class="dark-card-text">小时候适合从故事简单、情节有趣的作品开始。随着经验积累，逐渐能理解更复杂的故事、更丰富的人物关系，以及更加抽象的思想表达。</div>
+        </div>
+      </div>
+      <div class="dark-card">
+        <span class="dark-card-icon">🔄</span>
+        <div>
+          <div class="dark-card-title">兴趣与能力的良性循环</div>
+          <div class="dark-card-text">因为喜欢，所以愿意读；因为读得多，所以能力逐渐提升；因为能力提升，又能够享受到更深层次的阅读乐趣。</div>
+        </div>
+      </div>
+      <div class="dark-card">
+        <span class="dark-card-icon">⏳</span>
+        <div>
+          <div class="dark-card-title">滋养是悄无声息的</div>
+          <div class="dark-card-text">孩子读过的故事，可能当下没有表现出明显收获，却会在未来某个时刻突然与生活经验产生联系，成为理解自己和世界的参照。</div>
+        </div>
+      </div>
+    </div>
+
+    <p>这也是为什么不太赞成家长过早地把阅读变成各种能力训练。阅读理解、摘抄、复述、写读后感，这些方法并非没有价值，但如果每读一本书都必须附带一套任务，孩子很容易逐渐忘记阅读本身的乐趣。有些东西，是需要时间慢慢沉淀的。</p>
+  </div>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-dot"></div><div class="divider-line"></div></div>
+
+  <!-- Section 6 -->
+  <div class="section" id="s6">
+    <div class="section-header">
+      <span class="section-num">六</span>
+      <h2 class="section-title">
+        <span>The Parent's Role</span>
+        家长为何难像做饭一样做阅读培养
+      </h2>
+    </div>
+    <p>为什么很多家长能够比较自然地参与孩子的饮食，却很难像做饭一样做好孩子的阅读培养？原因其实不复杂。我们每天都要吃饭，对食物有切身的体验。什么好吃，什么营养，什么食材适合搭配，什么做法孩子喜欢，都是在长期的生活经验中逐渐积累起来的。更重要的是，我们做饭的时候，通常自己也吃。</p>
+    <p>但阅读就不一样了。很多家长虽然很重视孩子读书，自己却未必有阅读习惯，对童书也缺乏了解。选书时往往依赖各种推荐书单、畅销排行榜、专家建议。这些信息当然有参考价值，但如果自己没有真正读过，就很难准确判断它究竟适不适合眼前这个孩子。</p>
+    
+    <div class="highlight">
+      <p>如果我们真的希望像给孩子做饭一样，认真做好他的阅读培养，恐怕需要先增进自己对阅读的兴趣和了解。不妨多读一些童书，了解不同类型作品的特点，更重要的是陪孩子一起读。通过阅读真正走进孩子的内心世界。</p>
+    </div>
+  </div>
+
+  <!-- Section 7 -->
+  <div class="section" id="s7">
+    <div class="section-header">
+      <span class="section-num">七</span>
+      <h2 class="section-title">
+        <span>The Ultimate Goal</span>
+        最终究竟是为了什么
+      </h2>
+    </div>
+    <p>我们花那么多时间培养孩子阅读，最终究竟是为了什么？是希望他在小学阶段积累多少阅读量？是希望他语文成绩更好？是希望他拥有更强的理解能力和表达能力？这些都可以是阶段性的目标，但它们不应该是最终目标。</p>
+    <p>因为学校教育总有结束的时候，父母也不可能永远陪在孩子身边。如果一个孩子小时候读过很多书，完成过很多阅读任务，掌握了不错的阅读技巧，但长大以后，一旦没有老师要求、家长督促，就再也不愿意主动拿起一本书，那么我们恐怕很难说阅读培养真正成功了。</p>
+    <p>反过来，一个孩子即使小时候没有读过多少所谓的经典，也没有形成多么漂亮的阅读记录，但他真正喜欢阅读，遇到感兴趣的问题愿意找书，闲下来愿意翻一翻，遇到困惑愿意从书中寻找答案，那么这种习惯和能力就可能伴随他一生。</p>
+  </div>
+
+  <!-- Closing -->
+  <div class="closing section" id="closing">
+    <span class="closing-ornament">✦</span>
+    <p class="closing-text">
+      我们希望孩子长大以后，能够像饿了想吃饭一样，<em>自然而然地想起阅读</em>。不是因为今天必须完成多少页，不是因为明天要考试，而是因为他自己知道，书里有很多值得探索的世界。
+    </p>
+    <p class="closing-text" style="font-size: clamp(16px, 2.2vw, 20px); margin-top: 24px;">
+      我们培养孩子阅读，不是为了让他成为一个读过很多书的人，而是希望他成为一个<em>一辈子都愿意读书、懂得从书中汲取营养，也能从阅读中获得快乐的人</em>。
+    </p>
+    <p class="closing-sign">· 像吃饭一样读书 · 儿童阅读的平衡之道 ·</p>
+  </div>
+
+</main>
+
+<script>
+  // Intersection Observer 滚动渐入效果
+  const sections = document.querySelectorAll('.section');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
+
+  sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
